@@ -1,0 +1,68 @@
+version: "3.8"
+
+# Ports are offset from krioltur's own docker-compose.yml (3306/8080/3000)
+# so both projects can run side by side on the same machine without
+# colliding: mysql 3307, adminer 8083, backend 3001.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: kriolturcv-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: kriolturcv_root_password
+      MYSQL_DATABASE: kriolturcv
+      MYSQL_USER: kriolturcv_user
+      MYSQL_PASSWORD: kriolturcv_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - kriolturcv-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  adminer:
+    image: adminer:latest
+    container_name: kriolturcv-adminer
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+    networks:
+      - kriolturcv-network
+    depends_on:
+      - mysql
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kriolturcv-backend
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: development
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: kriolturcv_user
+      DB_PASSWORD: kriolturcv_password
+      DB_NAME: kriolturcv
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - kriolturcv-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: npm run dev
+
+volumes:
+  mysql_data:
+
+networks:
+  kriolturcv-network:
+    driver: bridge

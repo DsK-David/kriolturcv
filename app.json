@@ -20,6 +20,17 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-localization",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Krioltur usa a tua localização para sugerir a ilha onde estás e mostrar o mapa dos arredores."
+        }
+      ]
+    ]
   }
 }

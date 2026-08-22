@@ -1,0 +1,245 @@
+### Health Check
+GET http://localhost:3000/health
+
+###
+
+### Register User
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@krioltur.cv",
+  "password": "Password123",
+  "name": "Test User",
+  "phone": "+238555123456",
+  "expoPushToken": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+}
+
+###
+
+### Login (2FA) — deve retornar 202 requires2FA + loginToken (code apenas com SHOW_DEBUG_OTP=true)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@krioltur.cv",
+  "password": "Password123",
+  "expoPushToken": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+}
+
+###
+
+### Google Login/Register
+POST http://localhost:3000/api/auth/google
+Content-Type: application/json
+
+{
+  "idToken": "YOUR_GOOGLE_ID_TOKEN_HERE"
+}
+
+###
+
+### Verify OTP (2FA) — loginToken vem da resposta do /login; code de dev vem no próprio login
+POST http://localhost:3000/api/auth/verify-otp
+Content-Type: application/json
+
+{
+  "loginToken": "TOKEN_DE_LOGIN_AQUI",
+  "code": "123456"
+}
+
+###
+
+### Resend OTP (2FA) — gera novo código para a mesma sessão pendente
+POST http://localhost:3000/api/auth/resend-otp
+Content-Type: application/json
+
+{
+  "loginToken": "TOKEN_DE_LOGIN_AQUI"
+}
+
+###
+
+### Forgot Password (solicitar código de recuperação)
+POST http://localhost:3000/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "test@krioltur.cv"
+}
+
+###
+
+### Reset Password (redefinir senha com código OTP)
+POST http://localhost:3000/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "test@krioltur.cv",
+  "code": "CODIGO_OTP_AQUI",
+  "newPassword": "NovaSenha123"
+}
+
+###
+
+### Get All Places
+GET http://localhost:3000/api/places
+
+###
+
+### Get Places by Island
+GET http://localhost:3000/api/places?island=Santiago
+
+###
+
+### Get Places by Category
+GET http://localhost:3000/api/places?category=praia
+
+###
+
+### Search Places
+GET http://localhost:3000/api/places?search=praia
+
+###
+
+### Get Place by ID
+GET http://localhost:3000/api/places/1
+
+###
+
+### Like Place
+POST http://localhost:3000/api/places/1/like
+
+###
+
+### Get All Guides
+GET http://localhost:3000/api/guides
+
+###
+
+### Get Guides by Island
+GET http://localhost:3000/api/guides?island=Santiago
+
+###
+
+### Get Available Guides
+GET http://localhost:3000/api/guides?availability=available
+
+###
+
+### Get Verified Guides
+GET http://localhost:3000/api/guides?verified=true
+
+###
+
+### Get User Profile (Auth Required)
+GET http://localhost:3000/api/profile
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+
+### Update Profile (Auth Required)
+PATCH http://localhost:3000/api/profile
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Updated Name",
+  "phone": "+238555999999"
+}
+
+###
+
+### Get User Favorites (Auth Required)
+GET http://localhost:3000/api/favorites
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+
+### Toggle Favorite (Auth Required)
+POST http://localhost:3000/api/favorites/toggle
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "placeId": 1
+}
+
+###
+
+### Check if Place is Favorited (Auth Required)
+GET http://localhost:3000/api/favorites/check/1
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+
+### Refresh Token
+POST http://localhost:3000/api/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "YOUR_REFRESH_TOKEN_HERE"
+}
+
+###
+
+### Logout (Auth Required)
+POST http://localhost:3000/api/auth/logout
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "refreshToken": "YOUR_REFRESH_TOKEN_HERE"
+}
+
+###
+
+### ====== SUBSCRIPTION ======
+
+### Get Available Plans (Public)
+GET http://localhost:3000/api/subscription/plans
+
+###
+
+### Get Current User Plan (Auth Required)
+GET http://localhost:3000/api/subscription/current
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+
+### Track Route Usage (Auth Required)
+POST http://localhost:3000/api/subscription/track-route
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+
+### Track Guide Contact (Auth Required)
+POST http://localhost:3000/api/subscription/track-guide-contact
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "guideId": 1
+}
+
+###
+
+### Login as Premium User
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "premium@krioltur.cv",
+  "password": "Premium123"
+}
+
+###
+
+### Login as Free User
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@krioltur.cv",
+  "password": "Password123"
+}

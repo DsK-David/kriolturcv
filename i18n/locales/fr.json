@@ -1,0 +1,108 @@
+{
+  "welcome": {
+    "subtitle": "Dix îles, un seul océan, et beaucoup d'attente pour les bateaux. Dites-nous ce qui vous amène.",
+    "continue": "Continuer",
+    "skip": "Passer — je configurerai ça plus tard"
+  },
+  "interests": {
+    "familyRoots": "Famille & racines",
+    "kiteSurf": "Kite & surf",
+    "trails": "Randonnées",
+    "mornaFood": "Morna & gastronomie",
+    "diving": "Plongée"
+  },
+  "phrases": {
+    "welcome": "Bienvenue",
+    "howAreYou": "Comment ça va ?",
+    "imGood": "Je vais bien",
+    "howMuch": "Combien ça coûte ?",
+    "thankYou": "Merci",
+    "takeItEasy": "Doucement"
+  },
+  "languageSelection": {
+    "title": "Choisissez votre langue",
+    "subtitle": "Vous pourrez la changer plus tard.",
+    "continue": "Continuer"
+  },
+  "auth": {
+    "login": {
+      "title": "Content de vous revoir",
+      "subtitle": "Connectez-vous pour reprendre là où vous en étiez.",
+      "emailLabel": "E-mail",
+      "passwordLabel": "Mot de passe",
+      "submit": "Se connecter",
+      "orDivider": "ou",
+      "google": "Continuer avec Google",
+      "apple": "Continuer avec Apple",
+      "noAccount": "Nouveau ici ?",
+      "signUpLink": "Créer un compte"
+    },
+    "signup": {
+      "title": "Créez votre compte",
+      "subtitle": "Quelques détails et c'est parti.",
+      "nameLabel": "Nom",
+      "emailLabel": "E-mail",
+      "countryLabel": "Pays",
+      "countryPlaceholder": "Sélectionnez votre pays",
+      "passwordLabel": "Mot de passe",
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "submit": "Créer le compte",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "loginLink": "Se connecter"
+    },
+    "errors": {
+      "invalidEmail": "Saisissez un e-mail valide",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "nameRequired": "Saisissez votre nom",
+      "countryRequired": "Sélectionnez votre pays",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "comingSoon": "Bientôt disponible"
+  },
+  "islands": {
+    "step": "Étape 2 sur 3",
+    "title": "Quelles îles ?",
+    "subtitle": "Choisissez celles où vous savez déjà que vous irez. On construira les journées autour.",
+    "exploreName": "Explorer",
+    "exploreSubtitle": "Pas encore d'île précise — montrez-moi tout le Cap-Vert",
+    "continue": "Continuer",
+    "skip": "Passer — je configurerai ça plus tard"
+  },
+  "home": {
+    "greeting": "Content de vous revoir, {{name}}",
+    "headline": {
+      "someIslands_one": "{{count}} île, un seul océan, en route",
+      "someIslands_other": "{{count}} îles, un seul océan, en route",
+      "explore": "Dix îles, une grande aventure",
+      "generic": "Le Cap-Vert, à votre façon"
+    },
+    "search": {
+      "label": "Rechercher"
+    },
+    "islandsSection": {
+      "title": "Nos îles",
+      "all": "Les {{count}}"
+    },
+    "picksSection": {
+      "title": "Sélection Djunta-mó",
+      "subtitle": "Choisi par des locaux"
+    },
+    "featuredPick": {
+      "eyebrow": "En vedette à {{island}}"
+    },
+    "difficulty": {
+      "easy": "Facile",
+      "moderate": "Modéré",
+      "hard": "Difficile"
+    },
+    "error": "Impossible de charger le fil. Réessayez dans un instant."
+  },
+  "tabs": {
+    "discover": "Découvrir",
+    "islands": "Îles",
+    "map": "Carte",
+    "trip": "Voyage",
+    "guide": "Guide"
+  }
+}

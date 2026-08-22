@@ -1,0 +1,108 @@
+{
+  "welcome": {
+    "subtitle": "Dez ilhas, um só oceano, e muita espera por barcos. Diz-nos o que te trouxe.",
+    "continue": "Continuar",
+    "skip": "Saltar — trato disto mais tarde"
+  },
+  "interests": {
+    "familyRoots": "Família & raízes",
+    "kiteSurf": "Kite & surf",
+    "trails": "Trilhos",
+    "mornaFood": "Morna & gastronomia",
+    "diving": "Mergulho"
+  },
+  "phrases": {
+    "welcome": "Bem-vindo",
+    "howAreYou": "Como estás?",
+    "imGood": "Estou bem",
+    "howMuch": "Quanto custa?",
+    "thankYou": "Obrigado",
+    "takeItEasy": "Com calma"
+  },
+  "languageSelection": {
+    "title": "Escolhe o teu idioma",
+    "subtitle": "Podes alterar isto mais tarde.",
+    "continue": "Continuar"
+  },
+  "auth": {
+    "login": {
+      "title": "Que bom ter-te de volta",
+      "subtitle": "Inicia sessão para continuares de onde ficaste.",
+      "emailLabel": "Email",
+      "passwordLabel": "Palavra-passe",
+      "submit": "Iniciar sessão",
+      "orDivider": "ou",
+      "google": "Continuar com Google",
+      "apple": "Continuar com Apple",
+      "noAccount": "Ainda não tens conta?",
+      "signUpLink": "Criar conta"
+    },
+    "signup": {
+      "title": "Cria a tua conta",
+      "subtitle": "Só faltam alguns dados.",
+      "nameLabel": "Nome",
+      "emailLabel": "Email",
+      "countryLabel": "País",
+      "countryPlaceholder": "Seleciona o teu país",
+      "passwordLabel": "Palavra-passe",
+      "confirmPasswordLabel": "Confirmar palavra-passe",
+      "submit": "Criar conta",
+      "haveAccount": "Já tens conta?",
+      "loginLink": "Iniciar sessão"
+    },
+    "errors": {
+      "invalidEmail": "Introduz um email válido",
+      "passwordTooShort": "A palavra-passe deve ter pelo menos 8 caracteres",
+      "passwordMismatch": "As palavras-passe não coincidem",
+      "nameRequired": "Introduz o teu nome",
+      "countryRequired": "Seleciona o teu país",
+      "generic": "Algo correu mal. Tenta novamente."
+    },
+    "comingSoon": "Brevemente"
+  },
+  "islands": {
+    "step": "Passo 2 de 3",
+    "title": "Que ilhas?",
+    "subtitle": "Escolhe as que já sabes que vais visitar. Construímos os dias à volta delas.",
+    "exploreName": "Explorar",
+    "exploreSubtitle": "Ainda sem ilha definida — mostra-me todo o Cabo Verde",
+    "continue": "Continuar",
+    "skip": "Saltar — trato disto mais tarde"
+  },
+  "home": {
+    "greeting": "Que bom ter-te de volta, {{name}}",
+    "headline": {
+      "someIslands_one": "{{count}} ilha, um oceano, vamos a isto",
+      "someIslands_other": "{{count}} ilhas, um oceano, vamos a isto",
+      "explore": "Dez ilhas, uma grande aventura",
+      "generic": "Cabo Verde, à tua maneira"
+    },
+    "search": {
+      "label": "Pesquisar"
+    },
+    "islandsSection": {
+      "title": "As nossas ilhas",
+      "all": "Todas as {{count}}"
+    },
+    "picksSection": {
+      "title": "Escolhas Djunta-mó",
+      "subtitle": "Feitas por locais"
+    },
+    "featuredPick": {
+      "eyebrow": "Em destaque em {{island}}"
+    },
+    "difficulty": {
+      "easy": "Fácil",
+      "moderate": "Moderado",
+      "hard": "Difícil"
+    },
+    "error": "Não foi possível carregar o feed. Tenta outra vez daqui a pouco."
+  },
+  "tabs": {
+    "discover": "Descobrir",
+    "islands": "Ilhas",
+    "map": "Mapa",
+    "trip": "Viagem",
+    "guide": "Guia"
+  }
+}

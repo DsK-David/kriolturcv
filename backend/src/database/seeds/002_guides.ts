@@ -1,0 +1,80 @@
+import type { Knex } from "knex";
+
+export async function seed(knex: Knex): Promise<void> {
+  // Limpar tabela
+  await knex("guides").del();
+
+  // Inserir dados dos guias
+  await knex("guides").insert([
+    {
+      id: 1,
+      name: "João Silva",
+      avatar: "https://i.pravatar.cc/150?img=12",
+      rating: 4.9,
+      review_count: 127,
+      phone: "+238 555 1234",
+      specialties: JSON.stringify(["História", "Cultura", "Praias"]),
+      languages: JSON.stringify(["Português", "Inglês", "Francês"]),
+      island: "Santiago",
+      hourly_rate: "€15",
+      availability: "available",
+      verified: true,
+    },
+    {
+      id: 2,
+      name: "Maria Santos",
+      avatar: "https://i.pravatar.cc/150?img=32",
+      rating: 4.8,
+      review_count: 95,
+      phone: "+238 555 2345",
+      specialties: JSON.stringify(["Natureza", "Montanhas", "Fotografia"]),
+      languages: JSON.stringify(["Português", "Inglês"]),
+      island: "Santo Antão",
+      hourly_rate: "€18",
+      availability: "available",
+      verified: true,
+    },
+    {
+      id: 3,
+      name: "Carlos Mendes",
+      avatar: "https://i.pravatar.cc/150?img=33",
+      rating: 4.7,
+      review_count: 82,
+      phone: "+238 555 3456",
+      specialties: JSON.stringify(["Praias", "Mergulho", "Vida Marinha"]),
+      languages: JSON.stringify(["Português", "Espanhol"]),
+      island: "Sal",
+      hourly_rate: "€20",
+      availability: "busy",
+      verified: true,
+    },
+    {
+      id: 4,
+      name: "Ana Costa",
+      avatar: "https://i.pravatar.cc/150?img=44",
+      rating: 4.9,
+      review_count: 156,
+      phone: "+238 555 4567",
+      specialties: JSON.stringify(["Cultura", "Gastronomia", "Música"]),
+      languages: JSON.stringify(["Português", "Inglês", "Alemão"]),
+      island: "São Vicente",
+      hourly_rate: "€17",
+      availability: "available",
+      verified: true,
+    },
+    {
+      id: 5,
+      name: "Pedro Lopes",
+      avatar: "https://i.pravatar.cc/150?img=51",
+      rating: 4.6,
+      review_count: 68,
+      phone: "+238 555 5678",
+      specialties: JSON.stringify(["História", "Arquitetura"]),
+      languages: JSON.stringify(["Português", "Inglês"]),
+      island: "Boa Vista",
+      hourly_rate: "€15",
+      availability: "offline",
+      verified: false,
+    },
+  ]);
+}

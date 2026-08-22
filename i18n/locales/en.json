@@ -1,0 +1,108 @@
+{
+  "welcome": {
+    "subtitle": "Ten islands, one ocean, and a lot of waiting for boats. Tell us what you came for.",
+    "continue": "Continue",
+    "skip": "Skip — I'll set this up later"
+  },
+  "interests": {
+    "familyRoots": "Family & roots",
+    "kiteSurf": "Kite & surf",
+    "trails": "Trails",
+    "mornaFood": "Morna & food",
+    "diving": "Diving"
+  },
+  "phrases": {
+    "welcome": "Welcome",
+    "howAreYou": "How are you?",
+    "imGood": "I'm good",
+    "howMuch": "How much is it?",
+    "thankYou": "Thank you",
+    "takeItEasy": "Take it easy"
+  },
+  "languageSelection": {
+    "title": "Choose your language",
+    "subtitle": "You can change this later.",
+    "continue": "Continue"
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to pick up where you left off.",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submit": "Log in",
+      "orDivider": "or",
+      "google": "Continue with Google",
+      "apple": "Continue with Apple",
+      "noAccount": "New here?",
+      "signUpLink": "Create an account"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "A few details and you're in.",
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "countryLabel": "Country",
+      "countryPlaceholder": "Select your country",
+      "passwordLabel": "Password",
+      "confirmPasswordLabel": "Confirm password",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in"
+    },
+    "errors": {
+      "invalidEmail": "Enter a valid email",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordMismatch": "Passwords don't match",
+      "nameRequired": "Enter your name",
+      "countryRequired": "Select your country",
+      "generic": "Something went wrong. Try again."
+    },
+    "comingSoon": "Coming soon"
+  },
+  "islands": {
+    "step": "Step 2 of 3",
+    "title": "Which islands?",
+    "subtitle": "Pick the ones you already know you're landing on. We'll build the days around them.",
+    "exploreName": "Explore",
+    "exploreSubtitle": "No island yet — show me all of Cape Verde",
+    "continue": "Continue",
+    "skip": "Skip — I'll set this up later"
+  },
+  "home": {
+    "greeting": "Welcome back, {{name}}",
+    "headline": {
+      "someIslands_one": "{{count}} island, one ocean, let's go",
+      "someIslands_other": "{{count}} islands, one ocean, let's go",
+      "explore": "Ten islands, one big adventure",
+      "generic": "Cape Verde, however you like it"
+    },
+    "search": {
+      "label": "Search"
+    },
+    "islandsSection": {
+      "title": "Our islands",
+      "all": "All {{count}}"
+    },
+    "picksSection": {
+      "title": "Djunta-mó picks",
+      "subtitle": "Led by locals"
+    },
+    "featuredPick": {
+      "eyebrow": "Featured in {{island}}"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "hard": "Hard"
+    },
+    "error": "Couldn't load the feed. Try again in a bit."
+  },
+  "tabs": {
+    "discover": "Discover",
+    "islands": "Islands",
+    "map": "Map",
+    "trip": "Trip",
+    "guide": "Guide"
+  }
+}
