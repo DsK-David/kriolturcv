@@ -1,20 +1,42 @@
-import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors, fonts, radii, spacing } from '../theme';
+import { colors, fonts, radii, spacing, type } from '../theme';
 
 type IslandCarouselCardProps = {
   name: string;
   mainTown: string;
   photo: ImageSourcePropType;
+  onPress?: () => void;
 };
 
-export function IslandCarouselCard({ name, mainTown, photo }: IslandCarouselCardProps) {
+export function IslandCarouselCard({ name, mainTown, photo, onPress }: IslandCarouselCardProps) {
+  const scale = useSharedValue(1);
+
+  const pressAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
   return (
-    <View style={styles.card}>
-      <Image source={photo} style={styles.photo} resizeMode="cover" />
-      <Text style={styles.name}>{name}</Text>
-      <Text style={styles.mainTown}>{mainTown}</Text>
-    </View>
+    <Animated.View style={pressAnimatedStyle}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => {
+          scale.value = withTiming(0.97, { duration: 100 });
+        }}
+        onPressOut={() => {
+          scale.value = withTiming(1, { duration: 150 });
+        }}
+        style={styles.card}
+        accessibilityRole="button"
+        accessibilityLabel={name}>
+        <Image source={photo} style={styles.photo} resizeMode="cover" />
+        <View>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.mainTown}>{mainTown}</Text>
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -35,12 +57,14 @@ const styles = StyleSheet.create({
   },
   name: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: 14,
+    fontSize: type.footnote.size,
+    lineHeight: type.footnote.lineHeight,
     color: colors.textPrimary,
   },
   mainTown: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: type.eyebrow.size,
+    lineHeight: type.eyebrow.lineHeight,
     color: colors.textMuted,
   },
 });

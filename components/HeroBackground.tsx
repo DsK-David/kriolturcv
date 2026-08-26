@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors, spacing } from '../theme';
+import { colors, spacing, withAlpha } from '../theme';
 import { ProgressDots } from './ProgressDots';
 
 const SLIDE_DURATION = 5000;
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(255, 247, 224, 0.16)',
+    backgroundColor: withAlpha(colors.sunGlowOuter, 0.16),
   },
   sunGlowInner: {
     position: 'absolute',
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: 'rgba(255, 250, 235, 0.9)',
+    backgroundColor: withAlpha(colors.sunGlowCore, 0.9),
   },
   pagination: {
     position: 'absolute',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import en from '../i18n/locales/en.json';
@@ -28,51 +28,54 @@ const LANGUAGE_OPTIONS: { code: SupportedLanguage; badge: string; nativeName: st
 ];
 
 type LanguageSelectionModalProps = {
-  visible: boolean;
   initialLanguage: SupportedLanguage;
   onConfirm: (language: SupportedLanguage) => void;
 };
 
-export function LanguageSelectionModal({ visible, initialLanguage, onConfirm }: LanguageSelectionModalProps) {
+// Rendered as a plain full-screen view, not a native <Modal>: it's the app's
+// first screen (App.tsx swaps it in for the whole tree, never overlaid on
+// top of other content), and react-native-safe-area-context insets are
+// unreliable inside RN's Modal, which opens its own native window outside
+// the SafeAreaProvider's measured view — that was clipping the eyebrow text
+// under the status bar/notch.
+export function LanguageSelectionModal({ initialLanguage, onConfirm }: LanguageSelectionModalProps) {
   const [selected, setSelected] = useState<SupportedLanguage>(initialLanguage);
   const copy = PREVIEW_COPY[selected];
 
   return (
-    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen">
-      <View style={styles.root}>
-        <AtmosphericGlow />
+    <View style={styles.root}>
+      <AtmosphericGlow />
 
-        <SafeAreaView style={styles.content} edges={['top', 'bottom', 'left', 'right']}>
-          <Text style={styles.eyebrow}>Krioltur</Text>
+      <SafeAreaView style={styles.content} edges={['top', 'bottom', 'left', 'right']}>
+        <Text style={styles.eyebrow}>Krioltur</Text>
 
-          <View style={styles.centerGroup}>
-            <View style={styles.copy}>
-              <CrossfadeText text={copy.title} style={styles.title} />
-              <CrossfadeText text={copy.subtitle} style={styles.subtitle} />
-            </View>
-
-            <View style={styles.options}>
-              {LANGUAGE_OPTIONS.map((option) => (
-                <LanguageOptionCard
-                  key={option.code}
-                  code={option.badge}
-                  nativeName={option.nativeName}
-                  selected={selected === option.code}
-                  onPress={() => setSelected(option.code)}
-                />
-              ))}
-            </View>
-
-            <View style={styles.actions}>
-              <PrimaryButton
-                label={<CrossfadeText text={copy.continue} style={styles.continueLabel} />}
-                onPress={() => onConfirm(selected)}
-              />
-            </View>
+        <View style={styles.centerGroup}>
+          <View style={styles.copy}>
+            <CrossfadeText text={copy.title} style={styles.title} />
+            <CrossfadeText text={copy.subtitle} style={styles.subtitle} />
           </View>
-        </SafeAreaView>
-      </View>
-    </Modal>
+
+          <View style={styles.options}>
+            {LANGUAGE_OPTIONS.map((option) => (
+              <LanguageOptionCard
+                key={option.code}
+                code={option.badge}
+                nativeName={option.nativeName}
+                selected={selected === option.code}
+                onPress={() => setSelected(option.code)}
+              />
+            ))}
+          </View>
+
+          <View style={styles.actions}>
+            <PrimaryButton
+              label={<CrossfadeText text={copy.continue} style={styles.continueLabel} />}
+              onPress={() => onConfirm(selected)}
+            />
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 

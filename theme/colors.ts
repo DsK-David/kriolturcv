@@ -1,5 +1,15 @@
 // Exact values from the Nocturne design system — see docs/design-system/nocturne.md.
 // Key names are kept stable so existing components don't need touching.
+
+/** Adds an alpha channel to a hex token, e.g. withAlpha(colors.accent, 0.5). */
+export function withAlpha(hex: string, alpha: number): string {
+  const value = hex.replace('#', '');
+  const r = parseInt(value.substring(0, 2), 16);
+  const g = parseInt(value.substring(2, 4), 16);
+  const b = parseInt(value.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export const colors = {
   background: '#161826',
   backgroundElevated: '#232532',
@@ -13,6 +23,13 @@ export const colors = {
   progressInactive: '#595d6c',
   danger: '#E5484D',
   heroGradient: ['#F5E1B8', '#F0AE6E', '#D97757', '#5B3F5C'] as const,
+
+  // One-off overlay/glow tints — kept as tokens (not inline rgba literals in
+  // components) so they stay part of the single source of truth.
+  glow: '#8c7cf0',
+  overlayLight: '#ffffff',
+  sunGlowOuter: '#fff7e0',
+  sunGlowCore: '#fffaeb',
 
   // Full tonal ramps (100 lightest -> 900 darkest), OKLCH-generated on a
   // shared lightness scale. Prefer these over ad-hoc opacity tricks when a

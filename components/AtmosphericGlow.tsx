@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
+import { colors, withAlpha } from '../theme';
+
 // Concentric, decreasing-opacity rings fake a soft radial glow (RN has no
 // native radial gradient) — a hard-edged circle reads as a flat cut-out.
 const GLOW_LAYERS = [
@@ -28,7 +30,7 @@ export function AtmosphericGlow({ centerTop = -60, centerRight = -40 }: Atmosphe
             width: layer.size,
             height: layer.size,
             borderRadius: layer.size / 2,
-            backgroundColor: `rgba(140, 124, 240, ${layer.opacity})`,
+            backgroundColor: withAlpha(colors.glow, layer.opacity),
           }}
         />
       ))}

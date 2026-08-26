@@ -52,7 +52,7 @@ export default function App() {
 
   function renderContent() {
     if (!hasSelectedLanguage) {
-      return <LanguageSelectionModal visible initialLanguage={language} onConfirm={setLanguage} />;
+      return <LanguageSelectionModal initialLanguage={language} onConfirm={setLanguage} />;
     }
 
     if (!isAuthenticated) {

@@ -38,7 +38,21 @@ export function LoginScreen({ onLogin, onGoToSignup }: LoginScreenProps) {
     try {
       await onLogin({ email: email.trim().toLowerCase(), password });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('auth.errors.generic'));
+      if (__DEV__) {
+        // Real cause of the failure, visible on-screen instead of only in
+        // the Metro terminal — an ApiError means the request reached the
+        // backend (status/body below); anything else (e.g. "Network request
+        // failed") means it never got there at all (wrong host/IP, backend
+        // down, phone and Mac not on the same network).
+        const debugDetail =
+          err instanceof ApiError
+            ? `[DEBUG] HTTP ${err.status}: ${err.message}\n${JSON.stringify(err.body)}`
+            : `[DEBUG] ${err instanceof Error ? err.stack ?? err.message : String(err)}`;
+        console.error('Login failed', err);
+        setError(debugDetail);
+      } else {
+        setError(err instanceof ApiError ? err.message : t('auth.errors.generic'));
+      }
     } finally {
       setIsSubmitting(false);
     }

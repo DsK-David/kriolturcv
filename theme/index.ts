@@ -1,3 +1,3 @@
-export { colors } from './colors';
+export { colors, withAlpha } from './colors';
 export { spacing, radii } from './spacing';
-export { fonts } from './typography';
+export { fonts, type } from './typography';

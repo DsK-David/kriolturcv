@@ -96,7 +96,33 @@
       "moderate": "Moderado",
       "hard": "Difícil"
     },
+    "category": {
+      "praia": "Praia",
+      "montanha": "Montanha",
+      "historia": "História",
+      "cultura": "Cultura",
+      "natureza": "Natureza"
+    },
     "error": "Não foi possível carregar o feed. Tenta outra vez daqui a pouco."
+  },
+  "placeDetail": {
+    "back": "Voltar",
+    "like": "Gostar deste lugar",
+    "unlike": "Deixar de gostar deste lugar",
+    "error": "Não foi possível carregar este lugar. Tenta outra vez daqui a pouco."
+  },
+  "islandDetail": {
+    "back": "Voltar",
+    "loading": "A carregar lugares…",
+    "placesCount_one": "{{count}} lugar para descobrir",
+    "placesCount_other": "{{count}} lugares para descobrir",
+    "empty": "Ainda não há lugares listados para esta ilha.",
+    "error": "Não foi possível carregar esta ilha. Tenta outra vez daqui a pouco."
+  },
+  "search": {
+    "back": "Voltar",
+    "prompt": "Pesquisa um lugar, uma praia, um trilho…",
+    "empty": "Sem resultados para \"{{query}}\"."
   },
   "tabs": {
     "discover": "Descobrir",

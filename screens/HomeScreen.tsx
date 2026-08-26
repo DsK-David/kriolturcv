@@ -11,16 +11,19 @@ import { FeaturedPickCard } from '../components/FeaturedPickCard';
 import { IslandCarouselCard } from '../components/IslandCarouselCard';
 import { searchPlaceholder } from '../content/kriolu';
 import { buildFeed, type FeedPlace } from '../lib/buildFeed';
-import { colors, fonts, radii, spacing } from '../theme';
+import { colors, fonts, radii, spacing, type } from '../theme';
 import type { OnboardingSelections } from '../types/onboarding';
 
 const FALLBACK_PHOTO = require('../assets/welcome.jpg');
 
 type HomeScreenProps = {
   selections: OnboardingSelections;
+  onOpenPlace: (id: number) => void;
+  onOpenIsland: (island: IslandRecord) => void;
+  onOpenSearch: () => void;
 };
 
-export function HomeScreen({ selections }: HomeScreenProps) {
+export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch }: HomeScreenProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [places, setPlaces] = useState<FeedPlace[] | null>(null);
@@ -97,7 +100,7 @@ export function HomeScreen({ selections }: HomeScreenProps) {
             </View>
           </View>
 
-          <Pressable style={styles.searchBar} onPress={handleComingSoon} accessibilityRole="search">
+          <Pressable style={styles.searchBar} onPress={onOpenSearch} accessibilityRole="search">
             <MagnifyingGlassIcon size={16} color={colors.neutral500} />
             <Text style={styles.searchPlaceholder}>{searchPlaceholder}</Text>
           </Pressable>
@@ -121,6 +124,7 @@ export function HomeScreen({ selections }: HomeScreenProps) {
                     name={island.name}
                     mainTown={island.main_town}
                     photo={island.photo_url ? { uri: island.photo_url } : FALLBACK_PHOTO}
+                    onPress={() => onOpenIsland(island)}
                   />
                 ))}
               </ScrollView>
@@ -132,6 +136,7 @@ export function HomeScreen({ selections }: HomeScreenProps) {
               island={places[0].island}
               name={places[0].name}
               description={places[0].description}
+              onPress={() => onOpenPlace(places[0].id)}
             />
           )}
 
@@ -151,6 +156,7 @@ export function HomeScreen({ selections }: HomeScreenProps) {
                     category={place.category}
                     rating={place.rating}
                     entryPrice={place.entry_price}
+                    onPress={() => onOpenPlace(place.id)}
                   />
                 ))}
               </View>
@@ -178,7 +184,8 @@ const styles = StyleSheet.create({
   },
   error: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: type.body.size,
+    lineHeight: type.body.lineHeight,
     color: colors.danger,
     padding: spacing.lg,
   },
@@ -193,15 +200,16 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontFamily: fonts.bodyBold,
-    fontSize: 11,
+    fontSize: type.eyebrow.size,
+    lineHeight: type.eyebrow.lineHeight,
     letterSpacing: 1.5,
     color: colors.accent400,
     textTransform: 'uppercase',
   },
   headline: {
     fontFamily: fonts.display,
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: type.title2.size,
+    lineHeight: type.title2.lineHeight,
     color: colors.textPrimary,
   },
   headerIcons: {
@@ -231,7 +239,7 @@ const styles = StyleSheet.create({
   },
   searchPlaceholder: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: type.body.size,
     color: colors.textMuted,
   },
   section: {
@@ -244,19 +252,20 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: fonts.bodyBold,
-    fontSize: 11,
+    fontSize: type.eyebrow.size,
+    lineHeight: type.eyebrow.lineHeight,
     letterSpacing: 1.4,
     color: colors.neutral500,
     textTransform: 'uppercase',
   },
   sectionSubtitle: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: type.eyebrow.size,
     color: colors.neutral600,
   },
   sectionLink: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: 13,
+    fontSize: type.footnote.size,
     color: colors.accent,
   },
   islandsScroll: {

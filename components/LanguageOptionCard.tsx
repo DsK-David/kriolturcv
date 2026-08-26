@@ -11,10 +11,14 @@ import Animated, {
   ZoomOut,
 } from 'react-native-reanimated';
 
-import { colors, fonts, radii, spacing } from '../theme';
+import { colors, fonts, radii, spacing, withAlpha } from '../theme';
 
 const SELECT_EASE = Easing.bezier(0.4, 0, 0.2, 1);
 const SELECT_DURATION = 280;
+// Precomputed outside the worklet below: withAlpha isn't marked 'worklet' and
+// lives in another file, so calling it from inside useAnimatedStyle would
+// crash on the UI thread.
+const IDLE_BADGE_COLOR = withAlpha(colors.overlayLight, 0.06);
 
 type LanguageOptionCardProps = {
   code: string;
@@ -43,7 +47,7 @@ export function LanguageOptionCard({ code, nativeName, selected, onPress }: Lang
     backgroundColor: interpolateColor(
       selectedProgress.value,
       [0, 1],
-      ['rgba(255, 255, 255, 0.06)', colors.accent]
+      [IDLE_BADGE_COLOR, colors.accent]
     ),
   }));
 

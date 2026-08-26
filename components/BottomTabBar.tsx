@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, spacing } from '../theme';
+import { colors, fonts, spacing, type } from '../theme';
 
 export type TabKey = 'discover' | 'islands' | 'map' | 'trip' | 'guide';
 
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.bodyMedium,
-    fontSize: 9.5,
+    fontSize: type.eyebrow.size,
+    lineHeight: type.eyebrow.lineHeight,
   },
 });

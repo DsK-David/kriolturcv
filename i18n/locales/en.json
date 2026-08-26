@@ -96,7 +96,33 @@
       "moderate": "Moderate",
       "hard": "Hard"
     },
+    "category": {
+      "praia": "Beach",
+      "montanha": "Mountain",
+      "historia": "History",
+      "cultura": "Culture",
+      "natureza": "Nature"
+    },
     "error": "Couldn't load the feed. Try again in a bit."
+  },
+  "placeDetail": {
+    "back": "Back",
+    "like": "Like this place",
+    "unlike": "Unlike this place",
+    "error": "Couldn't load this place. Try again in a bit."
+  },
+  "islandDetail": {
+    "back": "Back",
+    "loading": "Loading places…",
+    "placesCount_one": "{{count}} place to discover",
+    "placesCount_other": "{{count}} places to discover",
+    "empty": "No places listed for this island yet.",
+    "error": "Couldn't load this island. Try again in a bit."
+  },
+  "search": {
+    "back": "Back",
+    "prompt": "Search for a place, a beach, a trail…",
+    "empty": "No results for \"{{query}}\"."
   },
   "tabs": {
     "discover": "Discover",

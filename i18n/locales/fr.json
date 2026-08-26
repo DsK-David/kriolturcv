@@ -96,7 +96,33 @@
       "moderate": "Modéré",
       "hard": "Difficile"
     },
+    "category": {
+      "praia": "Plage",
+      "montanha": "Montagne",
+      "historia": "Histoire",
+      "cultura": "Culture",
+      "natureza": "Nature"
+    },
     "error": "Impossible de charger le fil. Réessayez dans un instant."
+  },
+  "placeDetail": {
+    "back": "Retour",
+    "like": "Aimer ce lieu",
+    "unlike": "Ne plus aimer ce lieu",
+    "error": "Impossible de charger ce lieu. Réessayez dans un instant."
+  },
+  "islandDetail": {
+    "back": "Retour",
+    "loading": "Chargement des lieux…",
+    "placesCount_one": "{{count}} lieu à découvrir",
+    "placesCount_other": "{{count}} lieux à découvrir",
+    "empty": "Aucun lieu répertorié pour cette île pour le moment.",
+    "error": "Impossible de charger cette île. Réessayez dans un instant."
+  },
+  "search": {
+    "back": "Retour",
+    "prompt": "Recherchez un lieu, une plage, un sentier…",
+    "empty": "Aucun résultat pour « {{query}} »."
   },
   "tabs": {
     "discover": "Découvrir",
