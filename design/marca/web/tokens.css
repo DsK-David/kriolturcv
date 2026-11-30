@@ -1,0 +1,34 @@
+/* Krioltur · variáveis da marca v1.0. Gerado por design/marca/_build/exportar.py.
+   Os nomes são os que o site já usa (Tailwind v4): basta substituir o bloco @theme. */
+@theme static {
+  --color-oceano: #0a5fb4; /* Azul Krioltur: Cor principal: botões, ligações, destaques. */
+  --color-oceano-escuro: #083f78; /* Mar Fundo: Estado premido e títulos sobre claro. */
+  --color-noite: #12202d; /* Noite: Fundos escuros, rodapé, secção de guias. */
+  --color-tinta: #14212e; /* Tinta: Títulos e palavra do logótipo. */
+  --color-corpo: #3c4a57; /* Basalto: Texto corrido. */
+  --color-suave: #5f6c78; /* Bruma: Texto secundário. */
+  --color-areia: #fbf6ee; /* Areia: Fundo principal. */
+  --color-areia-2: #f4ebdd; /* Duna: Blocos e fundos alternados. */
+  --color-linha: #e8dccb; /* Linha: Contornos e separadores. */
+  --color-sol: #f0ae6e; /* Sol: Acento quente sobre escuro; botão de destaque. */
+  --color-por: #d97757; /* Pôr do Sol: Gradientes e ilustração. Nunca em texto pequeno. */
+  --color-monte: #2e824c; /* Monte: Natureza e confirmações. */
+  --color-ceu: #5ac8fa; /* usado pelo site actual em categorias e brilhos */
+  --color-monte-claro: #e4f3e8;
+
+  /* cores do símbolo: só para o logótipo e as ondas */
+  --color-logo-ceu: #7fc6d1; /* Céu */
+  --color-logo-lagoa: #3db0ce; /* Lagoa */
+  --color-logo-mare: #2890c6; /* Maré */
+  --color-logo-oceano: #2a72b3; /* Oceano */
+  --color-logo-montanha: #1d5037; /* Montanha */
+  --color-logo-vale: #2e824c; /* Vale */
+  --color-logo-rebento: #6cad54; /* Rebento */
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+
+  --radius-cartao: 24px;
+  --radius-destaque: 32px;
+  --ease-k: cubic-bezier(0.2, 0, 0, 1);
+}

@@ -44,3 +44,6 @@ backend/dist/
 
 # scripts locais com palavras-passe escritas no código
 backend/create_user.mjs
+
+# originais da marca: pesados e gerados por design/marca/_build
+design/**/*.vectorcraft
