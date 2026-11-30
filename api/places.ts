@@ -18,19 +18,25 @@ export type PlaceDetail = {
 // MySQL DECIMAL columns (rating, latitude, longitude) come back as strings
 // over the wire — same coercion `buildFeed` already does for the feed's
 // summary shape.
-type RawPlaceDetail = Omit<PlaceDetail, 'rating' | 'latitude' | 'longitude'> & {
+export type RawPlaceDetail = Omit<PlaceDetail, 'rating' | 'latitude' | 'longitude'> & {
   rating: string | number;
   latitude: string | number;
   longitude: string | number;
 };
 
-function normalizePlace(raw: RawPlaceDetail): PlaceDetail {
+export function normalizePlace(raw: RawPlaceDetail): PlaceDetail {
   return {
     ...raw,
     rating: Number(raw.rating),
     latitude: Number(raw.latitude),
     longitude: Number(raw.longitude),
   };
+}
+
+/** Every place in the archipelago (the API caps a page at 100). */
+export async function fetchAllPlaces(): Promise<PlaceDetail[]> {
+  const result = await apiRequest<{ places: RawPlaceDetail[] }>('/places?limit=100', { auth: false });
+  return result.places.map(normalizePlace);
 }
 
 export async function fetchPlaceById(id: number): Promise<PlaceDetail> {

@@ -1,273 +1,140 @@
-# Krioltur Backend API
+# Krioltur · API
 
-Backend Node.js com autenticação JWT e A2F via Expo Push Notifications.
+API da [app Krioltur](../README.md): Node.js, Express, TypeScript, Knex e MySQL, com autenticação JWT.
+Começou como cópia do backend do projeto Krioltur anterior, por isso inclui rotas que a app atual não usa
+(conversas, subscrições, partilhas, administração).
 
-## 🚀 Quick Start
+## Arrancar
 
-### Pré-requisitos
-
-- Node.js 20+
-- MySQL 8.0+
-- npm
-
-### Instalação
+Precisas de Node.js 20 ou superior e de MySQL 8.
 
 ```bash
-# Instalar dependências
 npm install
+```
 
-# Configurar variáveis de ambiente
+```bash
 cp .env.example .env
-# Editar .env com suas credenciais
+```
 
-# Rodar migrations
+Gera os dois segredos JWT e cola-os no `.env` (o comando só os mostra, não grava nada):
+
+```bash
+npm run secrets
+```
+
+Preenche também `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`. Depois:
+
+```bash
 npm run migrate
+```
 
-# Popular dados iniciais
+```bash
 npm run seed
+```
 
-# Iniciar servidor de desenvolvimento
+```bash
 npm run dev
 ```
 
-## 🐳 Docker
+A API fica em `http://localhost:3000/api` e o estado em `http://localhost:3000/health`. Para usar outra porta, define
+`PORT`.
+
+> **Atenção:** `npm run seed` apaga e volta a preencher as tabelas de lugares, guias e ilhas. Não o corras sobre dados
+> que queiras guardar.
+
+O servidor recusa arrancar com segredos em falta, curtos (menos de 32 caracteres) ou de exemplo. Em produção exige
+também `CORS_ORIGIN`.
+
+### Com Docker
+
+Na raiz do projeto, para ter só a base de dados e o Adminer:
 
 ```bash
-# Na raiz do projeto
-docker-compose up -d
-
-# Rodar migrations no container
-docker-compose exec backend npm run migrate
-
-# Rodar seeds
-docker-compose exec backend npm run seed
+docker-compose up -d mysql adminer
 ```
 
-Serviços:
+| Serviço | Endereço no teu computador |
+|---|---|
+| MySQL | `localhost:3307` |
+| Adminer | `http://localhost:8083` |
+| API, se levantares também o serviço `backend` | `http://localhost:3001` |
 
-- **Backend API**: http://localhost:3000
-- **MySQL**: localhost:3306
-- **Adminer**: http://localhost:8080
+Põe no `.env` a porta `3307` e as credenciais definidas no `docker-compose.yml`. Esses valores são só para
+desenvolvimento local.
 
-## 📚 API Endpoints
+## Variáveis de ambiente
 
-### Autenticação
+A lista completa, com explicações, está em [`.env.example`](.env.example).
 
-#### POST `/api/auth/register`
+| Variável | Valor por omissão no exemplo | Para quê |
+|---|---|---|
+| `PORT` · `API_PREFIX` | `3000` · `/api` | Onde a API responde |
+| `DB_*` | `DB_NAME=kriolturcv` | Ligação ao MySQL |
+| `JWT_SECRET` · `JWT_REFRESH_SECRET` | sem valor | Assinatura dos tokens |
+| `JWT_ACCESS_EXPIRATION` · `JWT_REFRESH_EXPIRATION` | `15m` · `7d` | Duração da sessão |
+| `REQUIRE_2FA` | `false` | Código por notificação push no início de sessão |
+| `RATE_LIMIT_WINDOW_MS` · `RATE_LIMIT_MAX_REQUESTS` | `900000` · `100` | Limite de pedidos |
 
-Registrar novo usuário
+## Rotas usadas pela app
 
-```json
-{
-  "email": "user@example.com",
-  "password": "SecurePass123",
-  "name": "João Silva",
-  "phone": "+238 555 1234",
-  "expoPushToken": "ExponentPushToken[...]"
-}
-```
+Todas começam por `/api`. As marcadas com 🔒 pedem o cabeçalho `Authorization: Bearer <access_token>`.
 
-#### POST `/api/auth/login`
+| Método e rota | O que faz |
+|---|---|
+| `POST /auth/register` | Cria conta: `email`, `password` (8 ou mais), `name`, `country`; telefone opcional |
+| `POST /auth/login` | Inicia sessão: `email`, `password` |
+| `POST /auth/refresh-token` | Renova a sessão: `refreshToken` |
+| `POST /auth/logout` 🔒 | Termina a sessão |
+| `GET /feed` | Sugestões: `islands`, `interests`, `limit` |
+| `GET /islands` | Ilhas |
+| `GET /places` | Lugares: `island`, `category`, `search`, `limit`, `offset` |
+| `GET /places/:id` | Um lugar |
+| `POST /places/:id/like` 🔒 | Gostar |
+| `GET /places/:id/like/check` 🔒 | Saber se já gostaste |
+| `GET /guides` | Guias: filtros e paginação |
+| `GET /favorites` 🔒 | Lugares guardados |
+| `POST /favorites/toggle` 🔒 | Guarda ou retira um lugar: `placeId` |
+| `GET /favorites/check/:placeId` 🔒 | Saber se está guardado |
 
-Login (envia código OTP via push)
+Há ainda `/profile`, `/preferences`, `/subscription`, `/shares`, `/chat`, `/public/stats` e `/admin` (esta só para
+contas com o papel de administrador). As definições estão em [`src/routes/`](src/routes).
 
-```json
-{
-  "email": "user@example.com",
-  "password": "SecurePass123",
-  "expoPushToken": "ExponentPushToken[...]"
-}
-```
+## Base de dados
 
-#### POST `/api/auth/verify-otp`
+| Comando | Para quê |
+|---|---|
+| `npm run migrate` | Aplica as migrações |
+| `npm run migrate:rollback` | Desfaz o último grupo |
+| `npm run seed` | Dados iniciais: lugares, guias de exemplo, ilhas, planos e interesses |
 
-Verificar código A2F
+## Scripts
 
-```json
-{
-  "userId": 1,
-  "code": "123456"
-}
-```
+| Comando | Para quê |
+|---|---|
+| `npm run dev` | Desenvolvimento, com reinício automático |
+| `npm run build` | Compila para `dist/` |
+| `npm start` | Corre a versão compilada |
+| `npm run secrets` | Mostra segredos JWT novos |
 
-#### POST `/api/auth/refresh-token`
-
-Renovar access token
-
-```json
-{
-  "refreshToken": "eyJhbGciOiJIUzI1NiIs..."
-}
-```
-
-#### POST `/api/auth/logout`
-
-Logout (requer autenticação)
-
-```json
-{
-  "refreshToken": "eyJhbGciOiJIUzI1NiIs..."
-}
-```
-
-### Lugares Turísticos
-
-#### GET `/api/places`
-
-Listar lugares
-Query params: `island`, `category`, `search`, `limit`, `offset`
-
-#### GET `/api/places/:id`
-
-Detalhes de um lugar
-
-#### POST `/api/places/:id/like`
-
-Adicionar like
-
-### Guias
-
-#### GET `/api/guides`
-
-Listar guias
-Query params: `island`, `availability`, `verified`, `limit`, `offset`
-
-#### GET `/api/guides/:id`
-
-Detalhes de um guia
-
-### Favoritos (autenticado)
-
-#### GET `/api/favorites`
-
-Listar favoritos do usuário
-
-#### POST `/api/favorites/toggle`
-
-Adicionar/remover favorito
-
-```json
-{
-  "placeId": 1
-}
-```
-
-#### GET `/api/favorites/check/:placeId`
-
-Verificar se lugar está favoritado
-
-### Perfil (autenticado)
-
-#### GET `/api/profile`
-
-Obter perfil do usuário
-
-#### PATCH `/api/profile`
-
-Atualizar perfil
-
-```json
-{
-  "name": "Novo Nome",
-  "phone": "+238 555 9999",
-  "avatarUrl": "https://..."
-}
-```
-
-## 🔐 Autenticação
-
-Todas as rotas autenticadas requerem header:
+## Estrutura
 
 ```
-Authorization: Bearer <access_token>
+src/
+├── config/        Configuração, CORS e política de segredos
+├── controllers/   Lógica de cada rota
+├── database/      Migrações e dados iniciais
+├── middleware/    Autenticação, validação e limites
+├── routes/        Definição das rotas
+├── services/      Tokens, notificações e outros serviços
+└── index.ts       Arranque
+scripts/           Geração de segredos e dados de lugares
 ```
 
-Tokens JWT:
+## Segurança
 
-- **Access Token**: expira em 15 minutos
-- **Refresh Token**: expira em 7 dias
+Palavras-passe com bcrypt, rotação de tokens de renovação, limite de pedidos, cabeçalhos Helmet, CORS configurável e
+validação das entradas. Nunca faças commit do `.env` nem de scripts com palavras-passe escritas no código.
 
-## 🔔 Push Notifications
-
-A2F utiliza Expo Push Notifications. Configurar `EXPO_ACCESS_TOKEN` no `.env`.
-
-Formato da notificação:
-
-```json
-{
-  "title": "Krioltur - Código de Verificação",
-  "body": "Seu código de verificação é: 123456",
-  "data": {
-    "type": "otp",
-    "code": "123456"
-  }
-}
-```
-
-## 🗄️ Banco de Dados
-
-### Migrations
-
-```bash
-# Rodar migrations
-npm run migrate
-
-# Rollback última migration
-npm run migrate:rollback
-```
-
-### Seeds
-
-```bash
-# Popular dados iniciais
-npm run seed
-```
-
-Dados incluídos:
-
-- 12 pontos turísticos
-- 5 guias turísticos
-
-## 🧪 Scripts
-
-```bash
-npm run dev          # Desenvolvimento com nodemon
-npm run build        # Build TypeScript
-npm start            # Produção
-npm run lint         # ESLint
-npm run migrate      # Rodar migrations
-npm run seed         # Popular dados
-```
-
-## 📁 Estrutura
-
-```
-backend/
-├── src/
-│   ├── config/           # Configurações
-│   ├── controllers/      # Controladores de rotas
-│   ├── database/
-│   │   ├── migrations/   # Migrations Knex
-│   │   └── seeds/        # Seeds
-│   ├── middleware/       # Middlewares
-│   ├── routes/           # Definição de rotas
-│   ├── services/         # Lógica de negócio
-│   └── index.ts          # Entry point
-├── .env.example
-├── package.json
-└── tsconfig.json
-```
-
-## 🔒 Segurança
-
-- Senhas com bcrypt (12 salt rounds)
-- JWT com secrets fortes
-- Rate limiting (100 req/15min global, 5 tentativas login/15min)
-- Helmet para headers de segurança
-- CORS configurável
-- Validação de inputs com express-validator
-- OTP expira em 5 minutos, máx 3 tentativas
-
-## 📄 Licença
+## Licença
 
 MIT

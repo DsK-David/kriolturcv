@@ -41,3 +41,6 @@ backend/dist/
 # generated native folders
 /ios
 /android
+
+# scripts locais com palavras-passe escritas no código
+backend/create_user.mjs

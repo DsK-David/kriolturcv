@@ -20,6 +20,9 @@ export class TokenService {
     const options: SignOptions = {
       algorithm: "HS256",
       expiresIn: config.jwt.refreshExpiration as any,
+      // Sem um id único, dois tokens emitidos no mesmo segundo saem iguais e
+      // a rotação falha na chave única de `refresh_tokens.token_hash`.
+      jwtid: crypto.randomUUID(),
     };
     return jwt.sign(payload, config.jwt.refreshSecret, options);
   }

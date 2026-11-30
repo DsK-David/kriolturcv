@@ -609,8 +609,8 @@ export class AuthController {
       console.error("Erro ao renovar token:", error);
       res.status(401).json({
         error: "Token inválido",
-        message:
-          error instanceof Error ? error.message : "Falha ao renovar token",
+        // O detalhe fica só no log: pode conter SQL e dados internos.
+        message: "Falha ao renovar token",
       });
     }
   }

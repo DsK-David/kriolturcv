@@ -109,7 +109,10 @@
     "back": "Retour",
     "like": "Aimer ce lieu",
     "unlike": "Ne plus aimer ce lieu",
-    "error": "Impossible de charger ce lieu. Réessayez dans un instant."
+    "error": "Impossible de charger ce lieu. Réessayez dans un instant.",
+    "save": "Ajouter au voyage",
+    "saved": "Ajouté au voyage",
+    "showOnMap": "Voir sur la carte"
   },
   "islandDetail": {
     "back": "Retour",
@@ -130,5 +133,49 @@
     "map": "Carte",
     "trip": "Voyage",
     "guide": "Guide"
+  },
+  "common": {
+    "loadError": "Chargement impossible. Vérifiez la connexion.",
+    "retry": "Réessayer"
+  },
+  "map": {
+    "allIslands": "Toutes les îles",
+    "allCategories": "Tout",
+    "loading": "Chargement des lieux…",
+    "count_one": "{{count}} lieu",
+    "count_other": "{{count}} lieux",
+    "details": "Voir les détails",
+    "directions": "Itinéraire",
+    "close": "Fermer",
+    "locate": "Afficher ma position",
+    "locationDenied": "Pas d’autorisation d’utiliser la position",
+    "locationUnavailable": "Impossible de vous localiser",
+    "outsideCapeVerde": "Vous êtes hors du Cap-Vert"
+  },
+  "islandList": {
+    "title": "Îles"
+  },
+  "trip": {
+    "title": "Mon voyage",
+    "count_one": "{{count}} lieu enregistré",
+    "count_other": "{{count}} lieux enregistrés",
+    "empty": "Aucun lieu enregistré.\nOuvrez un lieu et touchez « Ajouter au voyage ».",
+    "explore": "Explorer la carte",
+    "limit": "Vous avez atteint la limite de lieux enregistrés de l’offre gratuite."
+  },
+  "guides": {
+    "title": "Guides locaux",
+    "subtitle": "Ceux qui connaissent l’île, pour préparer votre visite.",
+    "empty": "Pas encore de guides sur cette île.",
+    "perHour": "{{price}} par heure",
+    "specialties": "Spécialités",
+    "languages": "Langues",
+    "call": "Appeler",
+    "contactUnavailable": "Ouverture impossible. Le numéro est :",
+    "availability": {
+      "available": "Disponible",
+      "busy": "Occupé",
+      "offline": "Indisponible"
+    }
   }
 }

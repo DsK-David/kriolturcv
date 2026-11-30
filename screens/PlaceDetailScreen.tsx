@@ -1,20 +1,34 @@
-import { ArrowLeftIcon, ClockIcon, HeartIcon, MapPinIcon, StarIcon, TicketIcon } from 'phosphor-react-native';
+import {
+  ArrowLeftIcon,
+  BookmarkSimpleIcon,
+  ClockIcon,
+  HeartIcon,
+  MapPinIcon,
+  MapTrifoldIcon,
+  NavigationArrowIcon,
+  StarIcon,
+  TicketIcon,
+} from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ApiError } from '../api/client';
+import { checkFavorite, toggleFavorite } from '../api/favorites';
 import { checkLike, fetchPlaceById, toggleLike, type PlaceDetail } from '../api/places';
+import { openDirections } from '../lib/directions';
 import { colors, fonts, radii, spacing, type } from '../theme';
 
 type PlaceDetailScreenProps = {
   placeId: number;
   onBack: () => void;
+  onShowOnMap: (placeId: number) => void;
 };
 
 const HERO_HEIGHT = 260;
 
-export function PlaceDetailScreen({ placeId, onBack }: PlaceDetailScreenProps) {
+export function PlaceDetailScreen({ placeId, onBack, onShowOnMap }: PlaceDetailScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [place, setPlace] = useState<PlaceDetail | null>(null);
@@ -22,6 +36,33 @@ export function PlaceDetailScreen({ placeId, onBack }: PlaceDetailScreenProps) {
   const [likeCount, setLikeCount] = useState(0);
   const [isTogglingLike, setIsTogglingLike] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    checkFavorite(placeId)
+      .then((result) => {
+        if (!cancelled) setSaved(result.favorited);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [placeId]);
+
+  async function handleToggleSaved() {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const result = await toggleFavorite(placeId);
+      setSaved(result.favorited);
+    } catch (err) {
+      Alert.alert(err instanceof ApiError && err.status === 403 ? t('trip.limit') : t('common.loadError'));
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -128,6 +169,29 @@ export function PlaceDetailScreen({ placeId, onBack }: PlaceDetailScreenProps) {
           </View>
 
           <Text style={styles.description}>{place.description}</Text>
+
+          <Pressable
+            onPress={handleToggleSaved}
+            style={[styles.saveButton, saved && styles.saveButtonActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: saved }}>
+            <BookmarkSimpleIcon size={18} weight={saved ? 'fill' : 'regular'} color={colors.accent} />
+            <Text style={styles.saveLabel}>{t(saved ? 'placeDetail.saved' : 'placeDetail.save')}</Text>
+          </Pressable>
+
+          <View style={styles.actionsRow}>
+            <Pressable onPress={() => onShowOnMap(place.id)} style={styles.action} accessibilityRole="button">
+              <MapTrifoldIcon size={18} color={colors.textPrimary} />
+              <Text style={styles.actionLabel}>{t('placeDetail.showOnMap')}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => openDirections(place.latitude, place.longitude)}
+              style={styles.action}
+              accessibilityRole="button">
+              <NavigationArrowIcon size={18} color={colors.textPrimary} />
+              <Text style={styles.actionLabel}>{t('map.directions')}</Text>
+            </Pressable>
+          </View>
 
           <View style={styles.locationRow}>
             <MapPinIcon size={14} color={colors.neutral500} />
@@ -254,6 +318,45 @@ const styles = StyleSheet.create({
     fontSize: type.body.size,
     lineHeight: type.body.lineHeight,
     color: colors.textSecondary,
+  },
+  saveButton: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    height: 52,
+    borderRadius: radii.full,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveButtonActive: {
+    backgroundColor: colors.accentSoft,
+  },
+  saveLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: type.bodyLg.size,
+    color: colors.accent,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  action: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    height: 48,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.chipBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionLabel: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: type.footnote.size,
+    color: colors.textPrimary,
   },
   locationRow: {
     flexDirection: 'row',

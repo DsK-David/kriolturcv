@@ -1,6 +1,7 @@
 import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from '../auth/tokenStorage';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+const TIMEOUT_MS = 15000;
 
 export class ApiError extends Error {
   status: number;
@@ -21,27 +22,51 @@ type RequestOptions = {
 
 let refreshPromise: Promise<boolean> | null = null;
 
+const sessionExpiredListeners = new Set<() => void>();
+
+/** Fires when the stored session can no longer be renewed. Returns the unsubscribe. */
+export function onSessionExpired(listener: () => void) {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+async function endSession() {
+  await clearTokens();
+  sessionExpiredListeners.forEach((listener) => listener());
+}
+
 async function rawRequest(path: string, options: RequestOptions, accessToken: string | null) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method: options.method ?? 'GET',
-    headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-  const contentType = response.headers.get('content-type') ?? '';
-  const data = contentType.includes('application/json') ? await response.json() : undefined;
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: controller.signal,
+    });
 
-  return { response, data };
+    const contentType = response.headers.get('content-type') ?? '';
+    const data = contentType.includes('application/json') ? await response.json() : undefined;
+
+    return { response, data };
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 async function refreshSession(): Promise<boolean> {
   const storedRefreshToken = await getRefreshToken();
   if (!storedRefreshToken) {
+    await endSession();
     return false;
   }
 
@@ -52,7 +77,10 @@ async function refreshSession(): Promise<boolean> {
   );
 
   if (!response.ok) {
-    await clearTokens();
+    // Only a rejected token ends the session — a server error is temporary.
+    if (response.status === 401 || response.status === 403) {
+      await endSession();
+    }
     return false;
   }
 

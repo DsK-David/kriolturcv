@@ -109,7 +109,10 @@
     "back": "Back",
     "like": "Like this place",
     "unlike": "Unlike this place",
-    "error": "Couldn't load this place. Try again in a bit."
+    "error": "Couldn't load this place. Try again in a bit.",
+    "save": "Save to trip",
+    "saved": "Saved to trip",
+    "showOnMap": "Show on map"
   },
   "islandDetail": {
     "back": "Back",
@@ -130,5 +133,49 @@
     "map": "Map",
     "trip": "Trip",
     "guide": "Guide"
+  },
+  "common": {
+    "loadError": "Couldn't load. Check your connection.",
+    "retry": "Try again"
+  },
+  "map": {
+    "allIslands": "All islands",
+    "allCategories": "All",
+    "loading": "Loading places…",
+    "count_one": "{{count}} place",
+    "count_other": "{{count}} places",
+    "details": "View details",
+    "directions": "Directions",
+    "close": "Close",
+    "locate": "Show my position",
+    "locationDenied": "No permission to use your location",
+    "locationUnavailable": "Couldn't find where you are",
+    "outsideCapeVerde": "You are outside Cape Verde"
+  },
+  "islandList": {
+    "title": "Islands"
+  },
+  "trip": {
+    "title": "My trip",
+    "count_one": "{{count}} saved place",
+    "count_other": "{{count}} saved places",
+    "empty": "No saved places yet.\nOpen a place and tap “Save to trip”.",
+    "explore": "Explore the map",
+    "limit": "You reached the saved places limit of the free plan."
+  },
+  "guides": {
+    "title": "Local guides",
+    "subtitle": "People who know the island, to plan your visit with.",
+    "empty": "No guides on this island yet.",
+    "perHour": "{{price}} per hour",
+    "specialties": "Specialties",
+    "languages": "Languages",
+    "call": "Call",
+    "contactUnavailable": "Couldn't open it. The number is:",
+    "availability": {
+      "available": "Available",
+      "busy": "Busy",
+      "offline": "Unavailable"
+    }
   }
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import * as authApi from '../api/auth';
 import type { AuthUser } from '../api/auth';
+import { onSessionExpired } from '../api/client';
 import { clearTokens, getAccessToken, saveTokens, getRefreshToken } from './tokenStorage';
 
 const USER_STORAGE_KEY = 'kriolturcv-auth-user';
@@ -32,6 +33,16 @@ export function useAuth(): AuthState {
       setIsReady(true);
     })();
   }, []);
+
+  // An expired session sends the app back to the login screen.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        AsyncStorage.removeItem(USER_STORAGE_KEY);
+        setUser(null);
+      }),
+    []
+  );
 
   async function persistSession(authUser: AuthUser, accessToken: string, refreshToken: string) {
     await Promise.all([

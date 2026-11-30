@@ -1,11 +1,12 @@
 import { HeartIcon, LifebuoyIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { fetchIslands, type IslandRecord } from '../api/islands';
 import { useAuth } from '../auth/useAuth';
+import type { TabKey } from '../components/BottomTabBar';
 import { ExperienceCard } from '../components/ExperienceCard';
 import { FeaturedPickCard } from '../components/FeaturedPickCard';
 import { IslandCarouselCard } from '../components/IslandCarouselCard';
@@ -21,9 +22,10 @@ type HomeScreenProps = {
   onOpenPlace: (id: number) => void;
   onOpenIsland: (island: IslandRecord) => void;
   onOpenSearch: () => void;
+  onOpenTab: (tab: TabKey) => void;
 };
 
-export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch }: HomeScreenProps) {
+export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch, onOpenTab }: HomeScreenProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [places, setPlaces] = useState<FeedPlace[] | null>(null);
@@ -48,10 +50,6 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function handleComingSoon() {
-    Alert.alert(t('auth.comingSoon'));
-  }
 
   const firstName = user?.name?.split(' ')[0] ?? '';
 
@@ -91,10 +89,18 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
               <Text style={styles.headline}>{headline}</Text>
             </View>
             <View style={styles.headerIcons}>
-              <Pressable style={styles.iconButton} onPress={handleComingSoon} accessibilityRole="button">
+              <Pressable
+                style={styles.iconButton}
+                onPress={() => onOpenTab('trip')}
+                accessibilityRole="button"
+                accessibilityLabel={t('tabs.trip')}>
                 <HeartIcon size={19} color={colors.neutral300} />
               </Pressable>
-              <Pressable style={styles.iconButton} onPress={handleComingSoon} accessibilityRole="button">
+              <Pressable
+                style={styles.iconButton}
+                onPress={() => onOpenTab('guide')}
+                accessibilityRole="button"
+                accessibilityLabel={t('tabs.guide')}>
                 <LifebuoyIcon size={19} color={colors.neutral300} />
               </Pressable>
             </View>
@@ -109,7 +115,7 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>{t('home.islandsSection.title')}</Text>
-                <Pressable onPress={handleComingSoon} accessibilityRole="button">
+                <Pressable onPress={() => onOpenTab('islands')} accessibilityRole="button">
                   <Text style={styles.sectionLink}>{t('home.islandsSection.all', { count: 9 })}</Text>
                 </Pressable>
               </View>

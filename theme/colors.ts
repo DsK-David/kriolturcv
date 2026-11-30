@@ -54,3 +54,12 @@ export const colors = {
   accent800: '#423a6a',
   accent900: '#2b2741',
 } as const;
+
+/** One hue per `tourist_places.category`, used by map pins and filters. */
+export const categoryColors: Record<string, string> = {
+  praia: '#3ba7d6',
+  montanha: '#c9804f',
+  historia: '#d9a23b',
+  cultura: '#9184d9',
+  natureza: '#3fa774',
+};

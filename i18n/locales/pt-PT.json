@@ -109,7 +109,10 @@
     "back": "Voltar",
     "like": "Gostar deste lugar",
     "unlike": "Deixar de gostar deste lugar",
-    "error": "Não foi possível carregar este lugar. Tenta outra vez daqui a pouco."
+    "error": "Não foi possível carregar este lugar. Tenta outra vez daqui a pouco.",
+    "save": "Guardar na viagem",
+    "saved": "Guardado na viagem",
+    "showOnMap": "Ver no mapa"
   },
   "islandDetail": {
     "back": "Voltar",
@@ -130,5 +133,49 @@
     "map": "Mapa",
     "trip": "Viagem",
     "guide": "Guia"
+  },
+  "common": {
+    "loadError": "Não foi possível carregar. Verifica a ligação.",
+    "retry": "Tentar outra vez"
+  },
+  "map": {
+    "allIslands": "Todas as ilhas",
+    "allCategories": "Tudo",
+    "loading": "A carregar lugares…",
+    "count_one": "{{count}} lugar",
+    "count_other": "{{count}} lugares",
+    "details": "Ver detalhes",
+    "directions": "Como chegar",
+    "close": "Fechar",
+    "locate": "Mostrar a minha posição",
+    "locationDenied": "Sem permissão para usar a localização",
+    "locationUnavailable": "Não foi possível saber onde estás",
+    "outsideCapeVerde": "Estás fora de Cabo Verde"
+  },
+  "islandList": {
+    "title": "Ilhas"
+  },
+  "trip": {
+    "title": "A minha viagem",
+    "count_one": "{{count}} lugar guardado",
+    "count_other": "{{count}} lugares guardados",
+    "empty": "Ainda não guardaste lugares.\nAbre um lugar e toca em «Guardar na viagem».",
+    "explore": "Explorar o mapa",
+    "limit": "Chegaste ao limite de lugares guardados do plano gratuito."
+  },
+  "guides": {
+    "title": "Guias locais",
+    "subtitle": "Quem conhece a ilha, para combinares a visita.",
+    "empty": "Ainda não há guias nesta ilha.",
+    "perHour": "{{price}} por hora",
+    "specialties": "Especialidades",
+    "languages": "Línguas",
+    "call": "Ligar",
+    "contactUnavailable": "Não foi possível abrir. O número é:",
+    "availability": {
+      "available": "Disponível",
+      "busy": "Ocupado",
+      "offline": "Indisponível"
+    }
   }
 }
