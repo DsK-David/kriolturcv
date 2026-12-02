@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   selectedOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.accent,

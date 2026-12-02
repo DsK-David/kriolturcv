@@ -2,14 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ApiError } from '../api/client';
 import { AuthScreenLayout } from '../components/AuthScreenLayout';
 import { CountryPickerModal } from '../components/CountryPickerModal';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { TextField } from '../components/TextField';
+import { useSignupViewModel } from '../features/auth/useSignupViewModel';
 import { colors, fonts, radii, spacing } from '../theme';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type SignupScreenProps = {
   onSignup: (input: { name: string; email: string; country: string; password: string }) => Promise<void>;
@@ -18,47 +16,22 @@ type SignupScreenProps = {
 
 export function SignupScreen({ onSignup, onGoToLogin }: SignupScreenProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('');
+  const {
+    name,
+    setName,
+    email,
+    setEmail,
+    country,
+    setCountry,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    error,
+    isSubmitting,
+    submit,
+  } = useSignupViewModel(onSignup);
   const [isCountryPickerVisible, setIsCountryPickerVisible] = useState(false);
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  async function handleSubmit() {
-    if (name.trim().length < 2) {
-      setError(t('auth.errors.nameRequired'));
-      return;
-    }
-    if (!EMAIL_PATTERN.test(email)) {
-      setError(t('auth.errors.invalidEmail'));
-      return;
-    }
-    if (!country) {
-      setError(t('auth.errors.countryRequired'));
-      return;
-    }
-    if (password.length < 8) {
-      setError(t('auth.errors.passwordTooShort'));
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError(t('auth.errors.passwordMismatch'));
-      return;
-    }
-
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      await onSignup({ name: name.trim(), email: email.trim().toLowerCase(), country, password });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('auth.errors.generic'));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
 
   return (
     <AuthScreenLayout title={t('auth.signup.title')} subtitle={t('auth.signup.subtitle')}>
@@ -109,7 +82,7 @@ export function SignupScreen({ onSignup, onGoToLogin }: SignupScreenProps) {
       />
       {error && <Text style={styles.formError}>{error}</Text>}
 
-      <PrimaryButton label={isSubmitting ? '…' : t('auth.signup.submit')} onPress={handleSubmit} />
+      <PrimaryButton label={isSubmitting ? '…' : t('auth.signup.submit')} onPress={submit} />
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>{t('auth.signup.haveAccount')} </Text>

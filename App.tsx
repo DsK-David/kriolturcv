@@ -8,9 +8,11 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { StyleSheet } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useAuth } from './auth/useAuth';
+import { useAuth } from './features/auth/useAuth';
 import { LanguageSelectionModal } from './components/LanguageSelectionModal';
 import { useAppLanguage } from './hooks/useAppLanguage';
 import { useOnboardingSelections } from './hooks/useOnboardingSelections';
@@ -83,12 +85,35 @@ export default function App() {
     return <MainShell selections={selections} />;
   }
 
+  // A distinct key per stage forces React to unmount/remount this wrapper
+  // across stage changes, which is what actually triggers Reanimated's
+  // entering/exiting — swapping children under a stable parent wouldn't.
+  const stageKey = !hasSelectedLanguage
+    ? 'lang'
+    : !isAuthenticated
+      ? 'auth'
+      : !hasCompletedOnboarding
+        ? 'onboarding'
+        : 'main';
+
   return (
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        {renderContent()}
+        <Animated.View
+          key={stageKey}
+          style={styles.stage}
+          entering={FadeIn.duration(300)}
+          exiting={FadeOut.duration(150)}>
+          {renderContent()}
+        </Animated.View>
       </SafeAreaProvider>
     </I18nextProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  stage: {
+    flex: 1,
+  },
+});

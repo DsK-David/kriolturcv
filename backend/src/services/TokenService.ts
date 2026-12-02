@@ -13,7 +13,11 @@ export class TokenService {
       algorithm: "HS256",
       expiresIn: config.jwt.accessExpiration as any,
     };
-    return jwt.sign(payload, config.jwt.secret, options);
+    // jti: JWTs are otherwise deterministic per (payload, iat) — two tokens
+    // issued for the same user within the same second (e.g. register then
+    // immediately login) would be byte-identical, colliding with
+    // refresh_tokens' unique(token_hash) constraint.
+    return jwt.sign({ ...payload, jti: crypto.randomUUID() }, config.jwt.secret, options);
   }
 
   static generateRefreshToken(payload: TokenPayload): string {
@@ -21,7 +25,7 @@ export class TokenService {
       algorithm: "HS256",
       expiresIn: config.jwt.refreshExpiration as any,
     };
-    return jwt.sign(payload, config.jwt.refreshSecret, options);
+    return jwt.sign({ ...payload, jti: crypto.randomUUID() }, config.jwt.refreshSecret, options);
   }
 
   static verifyAccessToken(token: string): TokenPayload {

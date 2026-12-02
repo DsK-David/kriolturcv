@@ -40,6 +40,6 @@ export function AtmosphericGlow({ centerTop = -60, centerRight = -40 }: Atmosphe
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 });

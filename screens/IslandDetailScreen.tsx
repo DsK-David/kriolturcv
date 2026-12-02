@@ -1,15 +1,18 @@
 import { ArrowLeftIcon } from 'phosphor-react-native';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IslandRecord } from '../api/islands';
-import { fetchPlacesByIsland, type PlaceDetail } from '../api/places';
-import { ExperienceCard } from '../components/ExperienceCard';
+import { FadeImage } from '../components/FadeImage';
+import { ExperienceCard } from '../features/places/ExperienceCard';
+import { usePlacesByIslandViewModel } from '../features/places/usePlacesByIslandViewModel';
+import { optimizedImageUrl } from '../lib/imageUrl';
 import { colors, fonts, radii, spacing, type } from '../theme';
 
 const FALLBACK_PHOTO = require('../assets/welcome.jpg');
+const HERO_WIDTH = 480;
 
 type IslandDetailScreenProps = {
   island: IslandRecord;
@@ -22,34 +25,17 @@ const HERO_HEIGHT = 200;
 export function IslandDetailScreen({ island, onBack, onOpenPlace }: IslandDetailScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [places, setPlaces] = useState<PlaceDetail[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchPlacesByIsland(island.name)
-      .then((result) => {
-        if (!cancelled) setPlaces(result);
-      })
-      .catch(() => {
-        if (!cancelled) setError(t('islandDetail.error'));
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [island.name, t]);
+  const { places, error } = usePlacesByIslandViewModel(island.name);
 
   return (
     <View style={styles.root}>
       <ScrollView bounces={false}>
         <View style={styles.heroWrap}>
-          <Image
-            source={island.photo_url ? { uri: island.photo_url } : FALLBACK_PHOTO}
-            style={styles.hero}
-            resizeMode="cover"
-          />
+          {island.photo_url ? (
+            <FadeImage uri={optimizedImageUrl(island.photo_url, HERO_WIDTH)} style={styles.hero} />
+          ) : (
+            <Image source={FALLBACK_PHOTO} style={styles.hero} resizeMode="cover" />
+          )}
           <Pressable
             onPress={onBack}
             style={[styles.backButton, { top: insets.top + spacing.sm }]}
@@ -69,7 +55,7 @@ export function IslandDetailScreen({ island, onBack, onOpenPlace }: IslandDetail
               : t('islandDetail.placesCount', { count: places.length })}
           </Text>
 
-          {error && <Text style={styles.errorText}>{error}</Text>}
+          {error && <Text style={styles.errorText}>{t('islandDetail.error')}</Text>}
 
           {places === null && !error && (
             <View style={styles.loading}>
@@ -82,7 +68,7 @@ export function IslandDetailScreen({ island, onBack, onOpenPlace }: IslandDetail
           )}
 
           {places && places.length > 0 && (
-            <View style={styles.placesList}>
+            <Animated.View style={styles.placesList} entering={FadeIn.duration(220)}>
               {places.map((place) => (
                 <ExperienceCard
                   key={place.id}
@@ -95,7 +81,7 @@ export function IslandDetailScreen({ island, onBack, onOpenPlace }: IslandDetail
                   onPress={() => onOpenPlace(place.id)}
                 />
               ))}
-            </View>
+            </Animated.View>
           )}
         </View>
       </ScrollView>

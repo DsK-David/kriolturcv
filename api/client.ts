@@ -1,6 +1,33 @@
+import Constants from 'expo-constants';
+
 import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from '../auth/tokenStorage';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+const BACKEND_PORT = 3000;
+
+/**
+ * `EXPO_PUBLIC_API_URL` is for a real deployed backend (staging/production) —
+ * set it and it wins outright. Without it, we're in local dev: `localhost`
+ * only resolves to the Mac itself on web/simulator, not on a physical phone,
+ * and hardcoding the Mac's LAN IP goes stale the moment DHCP reassigns it
+ * (exactly what kept breaking here). Metro's own `hostUri` is the address
+ * the phone just used to load this bundle, so it's always the right one —
+ * deriving from it means dev "just works" regardless of what network you're on.
+ */
+function resolveBaseUrl(): string {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
+  const hostUri = Constants.expoConfig?.hostUri;
+  const host = hostUri?.split(':')[0];
+  if (host) {
+    return `http://${host}:${BACKEND_PORT}/api`;
+  }
+
+  return `http://localhost:${BACKEND_PORT}/api`;
+}
+
+const BASE_URL = resolveBaseUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -14,7 +41,7 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   auth?: boolean;
 };

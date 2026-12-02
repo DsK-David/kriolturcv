@@ -1,16 +1,19 @@
 import { HeartIcon, LifebuoyIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fetchIslands, type IslandRecord } from '../api/islands';
-import { useAuth } from '../auth/useAuth';
-import { ExperienceCard } from '../components/ExperienceCard';
+import { useAuth } from '../features/auth/useAuth';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../components/BottomTabBar';
 import { FeaturedPickCard } from '../components/FeaturedPickCard';
-import { IslandCarouselCard } from '../components/IslandCarouselCard';
+import { ISLAND_CARD_WIDTH, IslandCarouselCard } from '../components/IslandCarouselCard';
 import { searchPlaceholder } from '../content/kriolu';
-import { buildFeed, type FeedPlace } from '../lib/buildFeed';
+import { useFeedViewModel } from '../features/feed/useFeedViewModel';
+import { ExperienceCard } from '../features/places/ExperienceCard';
+import { optimizedImageUrl } from '../lib/imageUrl';
 import { colors, fonts, radii, spacing, type } from '../theme';
 import type { OnboardingSelections } from '../types/onboarding';
 
@@ -21,38 +24,44 @@ type HomeScreenProps = {
   onOpenPlace: (id: number) => void;
   onOpenIsland: (island: IslandRecord) => void;
   onOpenSearch: () => void;
+  onOpenLikes: () => void;
 };
 
-export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch }: HomeScreenProps) {
+export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch, onOpenLikes }: HomeScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const [places, setPlaces] = useState<FeedPlace[] | null>(null);
+  const { places, error: feedError, refresh: refreshFeed } = useFeedViewModel(selections);
   const [islands, setIslands] = useState<IslandRecord[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [islandsError, setIslandsError] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Islands isn't migrated yet (out of scope for the Places+Feed phase), so
+  // HomeScreen orchestrates its own fetch alongside the feed view model —
+  // the strangler-pattern seam between what's migrated and what isn't.
+  const loadIslands = useCallback(() => {
+    return fetchIslands()
+      .then((result) => {
+        setIslands(result.islands);
+        setIslandsError(false);
+      })
+      .catch(() => setIslandsError(true));
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    loadIslands();
+  }, [loadIslands]);
 
-    Promise.all([buildFeed(selections), fetchIslands()])
-      .then(([feedResult, islandsResult]) => {
-        if (cancelled) return;
-        setPlaces(feedResult.places);
-        setIslands(islandsResult.islands);
-      })
-      .catch(() => {
-        if (!cancelled) setError(t('home.error'));
-      });
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  function handleRefresh() {
+    setIsRefreshing(true);
+    Promise.all([refreshFeed(), loadIslands()]).finally(() => setIsRefreshing(false));
+  }
 
   function handleComingSoon() {
     Alert.alert(t('auth.comingSoon'));
   }
 
+  const error = feedError || islandsError;
   const firstName = user?.name?.split(' ')[0] ?? '';
 
   const visibleIslands =
@@ -62,7 +71,7 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
         ? islands.filter(
             (island) => selections.islands?.mode === 'specific' && selections.islands.islandIds.includes(island.name)
           )
-        : islands.filter((island) => island.featured);
+        : islands;
 
   const headline =
     selections.islands?.mode === 'specific' && selections.islands.islandIds.length > 0
@@ -75,7 +84,7 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <Text style={styles.error}>{t('home.error')}</Text>}
 
       {isLoading && !error && (
         <View style={styles.loading}>
@@ -84,14 +93,22 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
       )}
 
       {!isLoading && (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Animated.View style={styles.loadedContent} entering={FadeIn.duration(220)}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: spacing.lg + FLOATING_TAB_BAR_CLEARANCE + insets.bottom },
+          ]}
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={colors.accent} />
+          }>
           <View style={styles.headerRow}>
             <View style={styles.headerText}>
               <Text style={styles.greeting}>{t('home.greeting', { name: firstName })}</Text>
               <Text style={styles.headline}>{headline}</Text>
             </View>
             <View style={styles.headerIcons}>
-              <Pressable style={styles.iconButton} onPress={handleComingSoon} accessibilityRole="button">
+              <Pressable style={styles.iconButton} onPress={onOpenLikes} accessibilityRole="button">
                 <HeartIcon size={19} color={colors.neutral300} />
               </Pressable>
               <Pressable style={styles.iconButton} onPress={handleComingSoon} accessibilityRole="button">
@@ -110,7 +127,7 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>{t('home.islandsSection.title')}</Text>
                 <Pressable onPress={handleComingSoon} accessibilityRole="button">
-                  <Text style={styles.sectionLink}>{t('home.islandsSection.all', { count: 9 })}</Text>
+                  <Text style={styles.sectionLink}>{t('home.islandsSection.all', { count: islands?.length ?? 0 })}</Text>
                 </Pressable>
               </View>
               <ScrollView
@@ -123,7 +140,11 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
                     key={island.id}
                     name={island.name}
                     mainTown={island.main_town}
-                    photo={island.photo_url ? { uri: island.photo_url } : FALLBACK_PHOTO}
+                    photo={
+                      island.photo_url
+                        ? { uri: optimizedImageUrl(island.photo_url, ISLAND_CARD_WIDTH) }
+                        : FALLBACK_PHOTO
+                    }
                     onPress={() => onOpenIsland(island)}
                   />
                 ))}
@@ -163,6 +184,7 @@ export function HomeScreen({ selections, onOpenPlace, onOpenIsland, onOpenSearch
             </View>
           )}
         </ScrollView>
+        </Animated.View>
       )}
     </SafeAreaView>
   );
@@ -176,6 +198,9 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: spacing.lg,
     gap: spacing.lg,
+  },
+  loadedContent: {
+    flex: 1,
   },
   loading: {
     flex: 1,

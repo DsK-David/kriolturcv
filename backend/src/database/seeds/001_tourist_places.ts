@@ -120,7 +120,7 @@ export async function seed(knex: Knex): Promise<void> {
       longitude: -25.0931,
       description:
         "Vila remota acessível por estrada panorâmica de montanha. Rodeada por picos dramáticos e vales verdejantes. Ponto de partida para trilhas de trekking espetaculares.",
-      image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
+      image_url: "https://images.unsplash.com/photo-1759061003146-c773d052f103",
       likes: 1234,
       rating: 4.9,
       opening_hours: "24 horas",
@@ -180,7 +180,7 @@ export async function seed(knex: Knex): Promise<void> {
       longitude: -24.7167,
       description:
         "Vila isolada acessível apenas por trilha ou barco. Rodeada por falésias dramáticas e o oceano Atlântico. Oferece tranquilidade absoluta e vistas deslumbrantes.",
-      image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
+      image_url: "https://images.unsplash.com/photo-1781204515940-b78666fcb0a8",
       likes: 678,
       rating: 4.9,
       opening_hours: "24 horas",

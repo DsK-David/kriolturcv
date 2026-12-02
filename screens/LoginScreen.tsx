@@ -1,15 +1,12 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ApiError } from '../api/client';
 import { AuthScreenLayout } from '../components/AuthScreenLayout';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { SocialButton } from '../components/SocialButton';
 import { TextField } from '../components/TextField';
+import { useLoginViewModel } from '../features/auth/useLoginViewModel';
 import { colors, fonts, spacing } from '../theme';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type LoginScreenProps = {
   onLogin: (input: { email: string; password: string }) => Promise<void>;
@@ -18,45 +15,7 @@ type LoginScreenProps = {
 
 export function LoginScreen({ onLogin, onGoToSignup }: LoginScreenProps) {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  async function handleSubmit() {
-    if (!EMAIL_PATTERN.test(email)) {
-      setError(t('auth.errors.invalidEmail'));
-      return;
-    }
-    if (password.length < 8) {
-      setError(t('auth.errors.passwordTooShort'));
-      return;
-    }
-
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      await onLogin({ email: email.trim().toLowerCase(), password });
-    } catch (err) {
-      if (__DEV__) {
-        // Real cause of the failure, visible on-screen instead of only in
-        // the Metro terminal — an ApiError means the request reached the
-        // backend (status/body below); anything else (e.g. "Network request
-        // failed") means it never got there at all (wrong host/IP, backend
-        // down, phone and Mac not on the same network).
-        const debugDetail =
-          err instanceof ApiError
-            ? `[DEBUG] HTTP ${err.status}: ${err.message}\n${JSON.stringify(err.body)}`
-            : `[DEBUG] ${err instanceof Error ? err.stack ?? err.message : String(err)}`;
-        console.error('Login failed', err);
-        setError(debugDetail);
-      } else {
-        setError(err instanceof ApiError ? err.message : t('auth.errors.generic'));
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+  const { email, setEmail, password, setPassword, error, isSubmitting, submit } = useLoginViewModel(onLogin);
 
   function handleMockSocial() {
     Alert.alert(t('auth.comingSoon'));
@@ -82,7 +41,7 @@ export function LoginScreen({ onLogin, onGoToSignup }: LoginScreenProps) {
       />
       {error && <Text style={styles.formError}>{error}</Text>}
 
-      <PrimaryButton label={isSubmitting ? '…' : t('auth.login.submit')} onPress={handleSubmit} />
+      <PrimaryButton label={isSubmitting ? '…' : t('auth.login.submit')} onPress={submit} />
 
       <View style={styles.dividerRow}>
         <View style={styles.dividerLine} />

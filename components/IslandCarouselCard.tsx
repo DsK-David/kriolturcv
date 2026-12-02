@@ -1,6 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { FadeImage } from './FadeImage';
 import { colors, fonts, radii, spacing, type } from '../theme';
 
 type IslandCarouselCardProps = {
@@ -30,7 +31,11 @@ export function IslandCarouselCard({ name, mainTown, photo, onPress }: IslandCar
         style={styles.card}
         accessibilityRole="button"
         accessibilityLabel={name}>
-        <Image source={photo} style={styles.photo} resizeMode="cover" />
+        {typeof photo === 'object' && 'uri' in photo && photo.uri ? (
+          <FadeImage uri={photo.uri} style={styles.photo} />
+        ) : (
+          <Image source={photo} style={styles.photo} resizeMode="cover" />
+        )}
         <View>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.mainTown}>{mainTown}</Text>
@@ -40,7 +45,8 @@ export function IslandCarouselCard({ name, mainTown, photo, onPress }: IslandCar
   );
 }
 
-const CARD_WIDTH = 128;
+export const ISLAND_CARD_WIDTH = 128;
+const CARD_WIDTH = ISLAND_CARD_WIDTH;
 const PHOTO_HEIGHT = 96;
 
 const styles = StyleSheet.create({

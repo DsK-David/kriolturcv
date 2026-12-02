@@ -46,6 +46,14 @@ interface Config {
   publicApi: {
     statsKey: string;
   };
+  directions: {
+    orsApiKey: string;
+  };
+  nhaTerra: {
+    enabled: boolean;
+    apiUrl: string;
+    partnerKey: string;
+  };
 }
 
 const nodeEnv = process.env.NODE_ENV || "development";
@@ -109,5 +117,23 @@ export const config: Config = {
 
   publicApi: {
     statsKey: process.env.PUBLIC_STATS_API_KEY || "change-this-public-stats-key",
+  },
+
+  directions: {
+    // Optional: GetRouteUseCase falls through to the keyless OSRM demo server
+    // when this is empty, so directions still work before you've signed up.
+    orsApiKey: process.env.ORS_API_KEY || "",
+  },
+
+  // "Request a ride" via Nha Terra. Server-to-server: the partner key lives
+  // only here, never in the app. Off unless URL and key are both set;
+  // NHATERRA_ENABLED=false is the kill switch.
+  nhaTerra: {
+    enabled:
+      process.env.NHATERRA_ENABLED !== "false" &&
+      !!process.env.NHATERRA_API_URL &&
+      !!process.env.NHATERRA_PARTNER_KEY,
+    apiUrl: process.env.NHATERRA_API_URL || "",
+    partnerKey: process.env.NHATERRA_PARTNER_KEY || "",
   },
 };

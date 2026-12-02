@@ -1,12 +1,11 @@
-import { ArrowLeftIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { MagnifyingGlassIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { searchPlaces, type PlaceDetail } from '../api/places';
-import { ExperienceCard } from '../components/ExperienceCard';
 import { searchPlaceholder } from '../content/kriolu';
+import { ExperienceCard } from '../features/places/ExperienceCard';
+import { SEARCH_CATEGORIES, useSearchPlacesViewModel } from '../features/places/useSearchPlacesViewModel';
 import { colors, fonts, radii, spacing, type } from '../theme';
 
 type SearchScreenProps = {
@@ -14,50 +13,13 @@ type SearchScreenProps = {
   onOpenPlace: (id: number) => void;
 };
 
-const DEBOUNCE_MS = 300;
-
 export function SearchScreen({ onBack, onOpenPlace }: SearchScreenProps) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<PlaceDetail[] | null>(null);
-  const [isSearching, setIsSearching] = useState(false);
-  const requestId = useRef(0);
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length === 0) {
-      setResults(null);
-      setIsSearching(false);
-      return;
-    }
-
-    setIsSearching(true);
-    const currentRequest = ++requestId.current;
-    const timeoutId = setTimeout(() => {
-      searchPlaces(trimmed)
-        .then((places) => {
-          if (requestId.current === currentRequest) {
-            setResults(places);
-            setIsSearching(false);
-          }
-        })
-        .catch(() => {
-          if (requestId.current === currentRequest) {
-            setResults([]);
-            setIsSearching(false);
-          }
-        });
-    }, DEBOUNCE_MS);
-
-    return () => clearTimeout(timeoutId);
-  }, [query]);
+  const { query, setQuery, activeCategory, selectCategory, results, isSearching } = useSearchPlacesViewModel();
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('search.back')}>
-          <ArrowLeftIcon size={20} color={colors.textPrimary} />
-        </Pressable>
         <View style={styles.inputRow}>
           <MagnifyingGlassIcon size={16} color={colors.neutral500} />
           <TextInput
@@ -71,7 +33,30 @@ export function SearchScreen({ onBack, onOpenPlace }: SearchScreenProps) {
             returnKeyType="search"
           />
         </View>
+        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button">
+          <Text style={styles.cancelLabel}>{t('search.cancel')}</Text>
+        </Pressable>
       </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipsScroll}
+        contentContainerStyle={styles.chipsRow}>
+        {SEARCH_CATEGORIES.map((category) => {
+          const isActive = activeCategory === category;
+          return (
+            <Pressable
+              key={category}
+              onPress={() => selectCategory(category)}
+              style={[styles.chip, isActive && styles.chipActive]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}>
+              <Text style={[styles.chipLabel, isActive && styles.chipLabelActive]}>{t(`home.category.${category}`)}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       <ScrollView contentContainerStyle={styles.results} keyboardShouldPersistTaps="handled">
         {isSearching && (
@@ -80,7 +65,7 @@ export function SearchScreen({ onBack, onOpenPlace }: SearchScreenProps) {
           </View>
         )}
 
-        {!isSearching && query.trim().length === 0 && (
+        {!isSearching && !activeCategory && query.trim().length === 0 && (
           <Text style={styles.hintText}>{t('search.prompt')}</Text>
         )}
 
@@ -88,20 +73,23 @@ export function SearchScreen({ onBack, onOpenPlace }: SearchScreenProps) {
           <Text style={styles.hintText}>{t('search.empty', { query: query.trim() })}</Text>
         )}
 
-        {!isSearching &&
-          results &&
-          results.map((place) => (
-            <ExperienceCard
-              key={place.id}
-              photoUrl={place.image_url}
-              island={place.island}
-              name={place.name}
-              category={place.category}
-              rating={place.rating}
-              entryPrice={place.entry_price}
-              onPress={() => onOpenPlace(place.id)}
-            />
-          ))}
+        {!isSearching && results && results.length > 0 && (
+          <>
+            <Text style={styles.resultsLabel}>{t('search.resultsLabel')}</Text>
+            {results.map((place) => (
+              <ExperienceCard
+                key={place.id}
+                photoUrl={place.image_url}
+                island={place.island}
+                name={place.name}
+                category={place.category}
+                rating={place.rating}
+                entryPrice={place.entry_price}
+                onPress={() => onOpenPlace(place.id)}
+              />
+            ))}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -126,7 +114,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     height: 44,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
+    borderRadius: radii.full,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.chipBackground,
@@ -137,10 +125,52 @@ const styles = StyleSheet.create({
     fontSize: type.bodyLg.size,
     color: colors.textPrimary,
   },
+  cancelLabel: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: type.body.size,
+    color: colors.accent,
+  },
+  chipsScroll: {
+    flexGrow: 0,
+    marginBottom: spacing.sm,
+  },
+  chipsRow: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  chip: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.chipBackground,
+  },
+  chipActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  chipLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: type.footnote.size,
+    color: colors.textSecondary,
+  },
+  chipLabelActive: {
+    fontFamily: fonts.bodySemiBold,
+    color: colors.accent,
+  },
   results: {
     padding: spacing.lg,
     paddingTop: 0,
     gap: spacing.md,
+  },
+  resultsLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: type.eyebrow.size,
+    lineHeight: type.eyebrow.lineHeight,
+    letterSpacing: 1.4,
+    color: colors.neutral500,
+    textTransform: 'uppercase',
   },
   centered: {
     paddingVertical: spacing.xl,
